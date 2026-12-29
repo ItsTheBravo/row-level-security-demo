@@ -1,0 +1,8 @@
+Email,Access Type,Name,Valid From,Valid To,Active
+rep01@example.com,Rep,Rep 01,,,Yes
+rep02@example.com,Cover,Rep 03,2026-12-24,,Yes
+rep03@example.com,Rep,Rep O3,,,Yes
+rep04@example.com,Boss,Rep 04,,,Yes
+rep05@example.com,Cover,Rep 06,2026-12-31,2026-12-24,Yes
+rep01@example.com,Rep,Rep 01,,,Yes
+,Rep,Rep 02,,,Yes

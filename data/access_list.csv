@@ -1,0 +1,20 @@
+Email,Access Type,Name,Valid From,Valid To,Active
+rep01@example.com,Rep,Rep 01,,,Yes
+rep02@example.com,Rep,Rep 02,,,Yes
+rep02@example.com,Cover,Rep 03,today-3,today+4,Yes
+rep03@example.com,Rep,Rep 03,,,Yes
+rep03@example.com,Cover,Rep 01,today-10,today-1,Yes
+rep04@example.com,Rep,Rep 04,,,Yes
+ REP05@EXAMPLE.COM,Rep,Rep 05,,,Yes
+rep06@example.com,Rep,Rep 06,,,Yes
+rep06@example.com,Cover,Rep 05,today+1,today+7,Yes
+relief.first.day@example.com,Cover,Rep 06,today,today+6,Yes
+relief.last.day@example.com,Cover,Rep 01,today-6,today,Yes
+manager.north@example.com,Manager,Manager North,,,Yes
+manager.south@example.com,Manager,Manager South,,,Yes
+deputy.south@example.com,Manager,Manager South,,,Yes
+deputy.south@example.com,Cover,Rep 01,today-2,today+2,Yes
+new.manager@example.com,Manager,Manager North,today+1,,Yes
+admin@example.com,Admin,,,,Yes
+admin.ended@example.com,Admin,,today-10,today-1,Yes
+leaver@example.com,Rep,Rep 05,,,No

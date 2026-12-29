@@ -1,0 +1,18 @@
+/// Invented data for a row-level security demo.
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Reps
+ref table Stores
+ref table Visits
+ref table 'Weekly results'
+ref table Comments
+ref table 'Access list'
+ref table Calendar
+
+ref role 'Field team'

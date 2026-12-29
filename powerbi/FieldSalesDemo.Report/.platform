@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "FieldSalesDemo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9b1c69c7-85e8-446c-b946-9c15e26b9da3"
+  }
+}

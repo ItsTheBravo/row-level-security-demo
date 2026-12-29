@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Row-level security demo: who sees what</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #f3f5f8; color: #1b2733; font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+h1 { margin: 0 0 0.5rem; font-size: 1.75rem; line-height: 1.25; }
+h2 { margin: 0; font-size: 1.35rem; }
+h3 { margin: 1.5rem 0 0.5rem; font-size: 1.05rem; }
+p { margin: 0 0 0.75rem; }
+.muted { color: #4a5866; }
+.card { margin: 1rem 0 0; padding: 1.25rem; background: #fff; border: 1px solid #d5dce4; border-radius: 0.75rem; }
+label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.pick { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+select, button { min-height: 46px; padding: 0.5rem 0.75rem; font: inherit; border: 2px solid #5a6877; border-radius: 0.5rem; }
+select { flex: 1 1 18rem; min-width: 0; color: inherit; background: #fff; }
+button { min-width: 7rem; color: #fff; background: #0b4f9c; border-color: #0b4f9c; font-weight: 600; }
+button:hover { background: #073a73; }
+:focus-visible { outline: 3px solid #0b1f3a; outline-offset: 2px; }
+.scroll { overflow-x: auto; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+th, td { padding: 0.4rem 0.6rem; text-align: left; border-bottom: 1px solid #d5dce4; vertical-align: top; }
+thead th { color: #4a5866; font-weight: 600; }
+.num { text-align: right; white-space: nowrap; }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.6rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.totals li { padding: 0.6rem 0.75rem; background: #eef1f5; border-radius: 0.5rem; font-size: 0.9375rem; }
+.totals b { display: block; font-size: 1.35rem; line-height: 1.2; }
+.weeks th, .weeks td { padding: 0.35rem 0.3rem; vertical-align: middle; }
+.weeks .cell { padding: 0.2rem 0.1rem; text-align: center; }
+.weeks .cell span { display: block; min-width: 1.6rem; padding: 0.2rem 0; border-radius: 0.3rem; background: #e4e8ed; color: #4f5b68; }
+.weeks .cell .seen { background: #0b4f9c; color: #fff; font-weight: 700; }
+footer { margin-top: 1.25rem; font-size: 0.9375rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>One Power BI report. Who sees what?</h1>
+<p>A field-sales team shares one report. Pick a person to see what it shows them, and why. These are the rows Power BI's engine really
+returned when it was asked as that person. The company, people, stores and figures are invented.</p>
+
+<div class="card">
+<label for="picker">Pick a person</label>
+<div class="pick"><select id="picker"></select><button type="button" id="back">Previous</button><button type="button" id="next">Next</button></div>
+</div>
+
+<p class="spoken" id="spoken" role="status"></p>
+<section class="card" id="view"><noscript>This page needs JavaScript.</noscript></section>
+
+<section class="card">
+<h2>What happened when I broke the rules</h2>
+<p>I broke one rule at a time on purpose, then asked as all the same people again.</p>
+<div class="scroll" id="breaks"></div>
+</section>
+
+<footer class="muted">Made by <code>python -m rls.publish</code> from <code>results/engine_results.json</code>, run on <span id="ran"></span>.</footer>
+</main>
+<script type="application/json" id="data">DATA_GOES_HERE</script>
+<script>
+const { ran, who, tables, people, breaks } = JSON.parse(document.getElementById('data').textContent);
+const names = Object.keys(who);
+const picker = document.getElementById('picker');
+const safe = value => String(value).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+// Rows of values become a table. Numbers go on the right.
+function makeTable(headings, rows) {
+  const cell = (value, tag) => `<${tag}${typeof value === 'number' ? ' class="num"' : ''}>${safe(value)}</${tag}>`;
+  const head = headings.map((text, i) => `<th${rows.length && typeof rows[0][i] === 'number' ? ' class="num"' : ''}>${safe(text)}</th>`);
+  return `<table><thead><tr>${head.join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => cell(value, 'td')).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function whyRep(rep, live, seesWeeks) {
+  const has = (type, name) => live.some(row => row['Access Type'] === type && (row.Name === name || type === 'Admin'));
+  if (has('Admin')) return 'Admins see everything';
+  if (has('Rep', rep.Rep)) return 'Their own';
+  if (has('Cover', rep.Rep)) return 'Covering';
+  if (has('Manager', rep.Manager)) return 'Reports to them now';
+  return seesWeeks ? 'Only weeks that name them' : 'Hidden';
+}
+
+function repRow(rep, answers, live) {
+  const stores = tables.Stores.filter(store => store.Rep === rep.Rep).map(store => store['Store Code']);
+  const weeks = tables['Weekly results'].filter(week => week.Rep === rep.Rep).map(week => [week.Manager.split(' ')[1], answers['Weekly results'].includes(week['Result ID'])]);
+  const cells = weeks.map(([manager, seen], i) =>
+    `<td class="cell"><span class="${seen ? 'seen' : ''}" title="Week ${i + 1}, manager ${safe(manager)}: ${seen ? 'can see' : 'hidden'}">${seen ? safe(manager[0]) : '&ndash;'}</span></td>`);
+  return `<tr><th scope="row">${safe(rep.Rep)}</th><td>${whyRep(rep, live, weeks.some(week => week[1]))}</td>
+    <td class="num">${stores.filter(code => answers.Stores.includes(code)).length} of ${stores.length}</td>${cells.join('')}</tr>`;
+}
+
+function show(name) {
+  const answers = people[name];
+  const mine = tables['Access list'].filter(row => row.Email.trim().toLowerCase() === name.toLowerCase());
+  const access = mine.map(row => [row['Access Type'], row.Name || 'Everyone', row['Valid From'] || 'Any', row['Valid To'] || 'Any', row['Why not'] ? 'No: ' + row['Why not'] : 'Yes']);
+  const totals = Object.keys(tables).map(table => `<li><b>${answers[table].length}</b>of ${tables[table].length}<br>${safe(table)}</li>`);
+  const tries = Object.keys(answers).filter(what => !(what in tables)).map(what => [what, answers[what][0] === 'refused' ? 'Refused' : answers[what].length]);
+  picker.value = name;
+  document.getElementById('view').innerHTML = `<h2>${safe(who[name])}</h2>
+    <p class="muted">Signed in as ${safe(name)}</p>
+    <ul class="totals">${totals.join('')}</ul>
+    <h3>Why: their rows in the access list</h3>
+    ${access.length ? `<div class="scroll">${makeTable(['Access type', 'Whose rows', 'Valid from', 'Valid to', 'Counts today?'], access)}</div>` : '<p>They have none, so they see nothing but the calendar.</p>'}
+    <h3>Whose stores and weekly results they see</h3>
+    <p class="muted">Weeks 1 to 12. Blue is a weekly row they can see. N or S is the manager it names, North or South.</p>
+    <div class="scroll"><table class="weeks"><thead><tr><th>Rep</th><th>Why</th><th class="num">Stores</th>${[...Array(12).keys()].map(i => `<th class="cell">${i + 1}</th>`).join('')}</tr></thead>
+    <tbody>${tables.Reps.map(rep => repRow(rep, answers, mine.filter(row => !row['Why not']))).join('')}</tbody></table></div>
+    <h3>What they got when they tried to get round it</h3>
+    <div class="scroll">${makeTable(['What they tried', 'Rows they got'], tries)}</div>`;
+}
+
+function step(by) {
+  const name = names[(names.indexOf(picker.value) + by + names.length) % names.length];
+  show(name);
+  history.replaceState(null, '', '#' + name);
+  document.getElementById('spoken').textContent = `Showing ${who[name]}`;
+}
+
+picker.innerHTML = names.map(name => `<option value="${safe(name)}">${safe(who[name])}</option>`).join('');
+document.getElementById('breaks').innerHTML = makeTable(['The rule I broke', 'People who saw a difference', 'Rows too many', 'Rows missing', 'Did the tests notice?'], breaks);
+document.getElementById('ran').textContent = ran;
+picker.addEventListener('change', () => step(0));
+document.getElementById('back').addEventListener('click', () => step(-1));
+document.getElementById('next').addEventListener('click', () => step(1));
+show(names.find(name => '#' + name === location.hash) || names[0]);
+</script>
+</body>
+</html>

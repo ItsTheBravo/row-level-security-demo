@@ -1,0 +1,124 @@
+/// Everyone is given this one role. Made by rls/role.py from rls/shared.dax: change it there, not here.
+role 'Field team'
+	modelPermission: read
+
+	tablePermission 'Reps' =
+			-- Who is asking.
+			VAR Me = LOWER ( TRIM ( USERPRINCIPALNAME () ) )
+			-- What day it is in Ireland, because Power BI's servers run on UTC. Summer time starts and ends at 1 am UTC,
+			-- on the last Sunday of March and October. WEEKDAY gives 1 for a Sunday, so this steps back to that Sunday.
+			VAR Utc = UTCNOW ()
+			VAR EndOfMarch = DATE ( YEAR ( Utc ), 3, 31 )
+			VAR EndOfOctober = DATE ( YEAR ( Utc ), 10, 31 )
+			VAR SummerStarts = EndOfMarch - WEEKDAY ( EndOfMarch ) + 1 + TIME ( 1, 0, 0 )
+			VAR SummerEnds = EndOfOctober - WEEKDAY ( EndOfOctober ) + 1 + TIME ( 1, 0, 0 )
+			VAR IrishTime = IF ( Utc >= SummerStarts && Utc < SummerEnds, Utc + TIME ( 1, 0, 0 ), Utc )
+			VAR IrishToday = DATE ( YEAR ( IrishTime ), MONTH ( IrishTime ), DAY ( IrishTime ) )
+			-- Their rows in the access list that count today, and what those rows let them see.
+			-- A blank sign-in has none. DAX says blank equals blank, so without LEN it would match a row with a blank address.
+			VAR MyRows =
+			    FILTER (
+			        'Access list',
+			        LEN ( Me ) > 0
+			            && LOWER ( TRIM ( 'Access list'[Email] ) ) = Me
+			            && 'Access list'[Active] = "Yes"
+			            && ( ISBLANK ( 'Access list'[Valid From] ) || 'Access list'[Valid From] <= IrishToday )
+			            && ( ISBLANK ( 'Access list'[Valid To] ) || 'Access list'[Valid To] >= IrishToday )
+			            && ( 'Access list'[Access Type] <> "Cover"
+			                || ( NOT ISBLANK ( 'Access list'[Valid From] ) && NOT ISBLANK ( 'Access list'[Valid To] ) ) )
+			    )
+			VAR IsAdmin = NOT ISEMPTY ( FILTER ( MyRows, 'Access list'[Access Type] = "Admin" ) )
+			VAR MyReps = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] IN { "Rep", "Cover" } ), "Name", 'Access list'[Name] )
+			VAR MyTeams = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] = "Manager" ), "Name", 'Access list'[Name] )
+			RETURN IsAdmin || Reps[Rep] IN MyReps || Reps[Manager] IN MyTeams
+
+	tablePermission 'Weekly results' =
+			-- Who is asking.
+			VAR Me = LOWER ( TRIM ( USERPRINCIPALNAME () ) )
+			-- What day it is in Ireland, because Power BI's servers run on UTC. Summer time starts and ends at 1 am UTC,
+			-- on the last Sunday of March and October. WEEKDAY gives 1 for a Sunday, so this steps back to that Sunday.
+			VAR Utc = UTCNOW ()
+			VAR EndOfMarch = DATE ( YEAR ( Utc ), 3, 31 )
+			VAR EndOfOctober = DATE ( YEAR ( Utc ), 10, 31 )
+			VAR SummerStarts = EndOfMarch - WEEKDAY ( EndOfMarch ) + 1 + TIME ( 1, 0, 0 )
+			VAR SummerEnds = EndOfOctober - WEEKDAY ( EndOfOctober ) + 1 + TIME ( 1, 0, 0 )
+			VAR IrishTime = IF ( Utc >= SummerStarts && Utc < SummerEnds, Utc + TIME ( 1, 0, 0 ), Utc )
+			VAR IrishToday = DATE ( YEAR ( IrishTime ), MONTH ( IrishTime ), DAY ( IrishTime ) )
+			-- Their rows in the access list that count today, and what those rows let them see.
+			-- A blank sign-in has none. DAX says blank equals blank, so without LEN it would match a row with a blank address.
+			VAR MyRows =
+			    FILTER (
+			        'Access list',
+			        LEN ( Me ) > 0
+			            && LOWER ( TRIM ( 'Access list'[Email] ) ) = Me
+			            && 'Access list'[Active] = "Yes"
+			            && ( ISBLANK ( 'Access list'[Valid From] ) || 'Access list'[Valid From] <= IrishToday )
+			            && ( ISBLANK ( 'Access list'[Valid To] ) || 'Access list'[Valid To] >= IrishToday )
+			            && ( 'Access list'[Access Type] <> "Cover"
+			                || ( NOT ISBLANK ( 'Access list'[Valid From] ) && NOT ISBLANK ( 'Access list'[Valid To] ) ) )
+			    )
+			VAR IsAdmin = NOT ISEMPTY ( FILTER ( MyRows, 'Access list'[Access Type] = "Admin" ) )
+			VAR MyReps = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] IN { "Rep", "Cover" } ), "Name", 'Access list'[Name] )
+			VAR MyTeams = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] = "Manager" ), "Name", 'Access list'[Name] )
+			RETURN IsAdmin || 'Weekly results'[Rep] IN MyReps || 'Weekly results'[Manager] IN MyTeams
+
+	tablePermission 'Comments' =
+			-- Who is asking.
+			VAR Me = LOWER ( TRIM ( USERPRINCIPALNAME () ) )
+			-- What day it is in Ireland, because Power BI's servers run on UTC. Summer time starts and ends at 1 am UTC,
+			-- on the last Sunday of March and October. WEEKDAY gives 1 for a Sunday, so this steps back to that Sunday.
+			VAR Utc = UTCNOW ()
+			VAR EndOfMarch = DATE ( YEAR ( Utc ), 3, 31 )
+			VAR EndOfOctober = DATE ( YEAR ( Utc ), 10, 31 )
+			VAR SummerStarts = EndOfMarch - WEEKDAY ( EndOfMarch ) + 1 + TIME ( 1, 0, 0 )
+			VAR SummerEnds = EndOfOctober - WEEKDAY ( EndOfOctober ) + 1 + TIME ( 1, 0, 0 )
+			VAR IrishTime = IF ( Utc >= SummerStarts && Utc < SummerEnds, Utc + TIME ( 1, 0, 0 ), Utc )
+			VAR IrishToday = DATE ( YEAR ( IrishTime ), MONTH ( IrishTime ), DAY ( IrishTime ) )
+			-- Their rows in the access list that count today, and what those rows let them see.
+			-- A blank sign-in has none. DAX says blank equals blank, so without LEN it would match a row with a blank address.
+			VAR MyRows =
+			    FILTER (
+			        'Access list',
+			        LEN ( Me ) > 0
+			            && LOWER ( TRIM ( 'Access list'[Email] ) ) = Me
+			            && 'Access list'[Active] = "Yes"
+			            && ( ISBLANK ( 'Access list'[Valid From] ) || 'Access list'[Valid From] <= IrishToday )
+			            && ( ISBLANK ( 'Access list'[Valid To] ) || 'Access list'[Valid To] >= IrishToday )
+			            && ( 'Access list'[Access Type] <> "Cover"
+			                || ( NOT ISBLANK ( 'Access list'[Valid From] ) && NOT ISBLANK ( 'Access list'[Valid To] ) ) )
+			    )
+			VAR IsAdmin = NOT ISEMPTY ( FILTER ( MyRows, 'Access list'[Access Type] = "Admin" ) )
+			VAR MyReps = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] IN { "Rep", "Cover" } ), "Name", 'Access list'[Name] )
+			VAR MyTeams = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] = "Manager" ), "Name", 'Access list'[Name] )
+			VAR StoreRep = LOOKUPVALUE ( Stores[Rep], Stores[Store Code], Comments[Store Code] )
+			RETURN IsAdmin || StoreRep IN MyReps || LOOKUPVALUE ( Reps[Manager], Reps[Rep], StoreRep ) IN MyTeams
+
+	tablePermission 'Access list' =
+			-- Who is asking.
+			VAR Me = LOWER ( TRIM ( USERPRINCIPALNAME () ) )
+			-- What day it is in Ireland, because Power BI's servers run on UTC. Summer time starts and ends at 1 am UTC,
+			-- on the last Sunday of March and October. WEEKDAY gives 1 for a Sunday, so this steps back to that Sunday.
+			VAR Utc = UTCNOW ()
+			VAR EndOfMarch = DATE ( YEAR ( Utc ), 3, 31 )
+			VAR EndOfOctober = DATE ( YEAR ( Utc ), 10, 31 )
+			VAR SummerStarts = EndOfMarch - WEEKDAY ( EndOfMarch ) + 1 + TIME ( 1, 0, 0 )
+			VAR SummerEnds = EndOfOctober - WEEKDAY ( EndOfOctober ) + 1 + TIME ( 1, 0, 0 )
+			VAR IrishTime = IF ( Utc >= SummerStarts && Utc < SummerEnds, Utc + TIME ( 1, 0, 0 ), Utc )
+			VAR IrishToday = DATE ( YEAR ( IrishTime ), MONTH ( IrishTime ), DAY ( IrishTime ) )
+			-- Their rows in the access list that count today, and what those rows let them see.
+			-- A blank sign-in has none. DAX says blank equals blank, so without LEN it would match a row with a blank address.
+			VAR MyRows =
+			    FILTER (
+			        'Access list',
+			        LEN ( Me ) > 0
+			            && LOWER ( TRIM ( 'Access list'[Email] ) ) = Me
+			            && 'Access list'[Active] = "Yes"
+			            && ( ISBLANK ( 'Access list'[Valid From] ) || 'Access list'[Valid From] <= IrishToday )
+			            && ( ISBLANK ( 'Access list'[Valid To] ) || 'Access list'[Valid To] >= IrishToday )
+			            && ( 'Access list'[Access Type] <> "Cover"
+			                || ( NOT ISBLANK ( 'Access list'[Valid From] ) && NOT ISBLANK ( 'Access list'[Valid To] ) ) )
+			    )
+			VAR IsAdmin = NOT ISEMPTY ( FILTER ( MyRows, 'Access list'[Access Type] = "Admin" ) )
+			VAR MyReps = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] IN { "Rep", "Cover" } ), "Name", 'Access list'[Name] )
+			VAR MyTeams = SELECTCOLUMNS ( FILTER ( MyRows, 'Access list'[Access Type] = "Manager" ), "Name", 'Access list'[Name] )
+			RETURN IsAdmin || 'Access list'[Row] IN SELECTCOLUMNS ( MyRows, "Row", 'Access list'[Row] )

@@ -1,0 +1,153 @@
+/// One row for each store. Linked to Reps, so the rule on Reps filters it.
+table Stores
+
+	/// Stores the person can see.
+	measure 'Store Count' = COALESCE ( COUNTROWS ( Stores ), 0 )
+		formatString: #,##0
+
+	column 'Store Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Store Code
+
+	column 'Store Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Store Name
+
+	/// The rep who looks after this store.
+	column Rep
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rep
+
+	partition Stores = m
+		mode: import
+		source =
+				let
+				    Rows = { // made from data/stores.csv
+				        // rows start
+				        {"S001", "Store 001", "Rep 05"},
+				        {"S002", "Store 002", "Rep 03"},
+				        {"S003", "Store 003", "Rep 01"},
+				        {"S004", "Store 004", "Rep 06"},
+				        {"S005", "Store 005", "Rep 04"},
+				        {"S006", "Store 006", "Rep 04"},
+				        {"S007", "Store 007", "Rep 04"},
+				        {"S008", "Store 008", "Rep 03"},
+				        {"S009", "Store 009", "Rep 06"},
+				        {"S010", "Store 010", "Rep 06"},
+				        {"S011", "Store 011", "Rep 06"},
+				        {"S012", "Store 012", "Rep 04"},
+				        {"S013", "Store 013", "Rep 03"},
+				        {"S014", "Store 014", "Rep 05"},
+				        {"S015", "Store 015", "Rep 02"},
+				        {"S016", "Store 016", "Rep 01"},
+				        {"S017", "Store 017", "Rep 06"},
+				        {"S018", "Store 018", "Rep 02"},
+				        {"S019", "Store 019", "Rep 04"},
+				        {"S020", "Store 020", "Rep 06"},
+				        {"S021", "Store 021", "Rep 01"},
+				        {"S022", "Store 022", "Rep 04"},
+				        {"S023", "Store 023", "Rep 05"},
+				        {"S024", "Store 024", "Rep 01"},
+				        {"S025", "Store 025", "Rep 03"},
+				        {"S026", "Store 026", "Rep 02"},
+				        {"S027", "Store 027", "Rep 04"},
+				        {"S028", "Store 028", "Rep 05"},
+				        {"S029", "Store 029", "Rep 06"},
+				        {"S030", "Store 030", "Rep 04"},
+				        {"S031", "Store 031", "Rep 03"},
+				        {"S032", "Store 032", "Rep 01"},
+				        {"S033", "Store 033", "Rep 06"},
+				        {"S034", "Store 034", "Rep 06"},
+				        {"S035", "Store 035", "Rep 04"},
+				        {"S036", "Store 036", "Rep 01"},
+				        {"S037", "Store 037", "Rep 04"},
+				        {"S038", "Store 038", "Rep 02"},
+				        {"S039", "Store 039", "Rep 06"},
+				        {"S040", "Store 040", "Rep 05"},
+				        {"S041", "Store 041", "Rep 05"},
+				        {"S042", "Store 042", "Rep 03"},
+				        {"S043", "Store 043", "Rep 06"},
+				        {"S044", "Store 044", "Rep 03"},
+				        {"S045", "Store 045", "Rep 04"},
+				        {"S046", "Store 046", "Rep 05"},
+				        {"S047", "Store 047", "Rep 02"},
+				        {"S048", "Store 048", "Rep 05"},
+				        {"S049", "Store 049", "Rep 03"},
+				        {"S050", "Store 050", "Rep 04"},
+				        {"S051", "Store 051", "Rep 05"},
+				        {"S052", "Store 052", "Rep 04"},
+				        {"S053", "Store 053", "Rep 01"},
+				        {"S054", "Store 054", "Rep 02"},
+				        {"S055", "Store 055", "Rep 05"},
+				        {"S056", "Store 056", "Rep 06"},
+				        {"S057", "Store 057", "Rep 05"},
+				        {"S058", "Store 058", "Rep 05"},
+				        {"S059", "Store 059", "Rep 05"},
+				        {"S060", "Store 060", "Rep 04"},
+				        {"S061", "Store 061", "Rep 02"},
+				        {"S062", "Store 062", "Rep 05"},
+				        {"S063", "Store 063", "Rep 03"},
+				        {"S064", "Store 064", "Rep 06"},
+				        {"S065", "Store 065", "Rep 02"},
+				        {"S066", "Store 066", "Rep 05"},
+				        {"S067", "Store 067", "Rep 02"},
+				        {"S068", "Store 068", "Rep 04"},
+				        {"S069", "Store 069", "Rep 04"},
+				        {"S070", "Store 070", "Rep 01"},
+				        {"S071", "Store 071", "Rep 03"},
+				        {"S072", "Store 072", "Rep 06"},
+				        {"S073", "Store 073", "Rep 02"},
+				        {"S074", "Store 074", "Rep 03"},
+				        {"S075", "Store 075", "Rep 02"},
+				        {"S076", "Store 076", "Rep 01"},
+				        {"S077", "Store 077", "Rep 04"},
+				        {"S078", "Store 078", "Rep 01"},
+				        {"S079", "Store 079", "Rep 04"},
+				        {"S080", "Store 080", "Rep 02"},
+				        {"S081", "Store 081", "Rep 04"},
+				        {"S082", "Store 082", "Rep 01"},
+				        {"S083", "Store 083", "Rep 01"},
+				        {"S084", "Store 084", "Rep 03"},
+				        {"S085", "Store 085", "Rep 03"},
+				        {"S086", "Store 086", "Rep 01"},
+				        {"S087", "Store 087", "Rep 02"},
+				        {"S088", "Store 088", "Rep 01"},
+				        {"S089", "Store 089", "Rep 06"},
+				        {"S090", "Store 090", "Rep 05"},
+				        {"S091", "Store 091", "Rep 01"},
+				        {"S092", "Store 092", "Rep 06"},
+				        {"S093", "Store 093", "Rep 01"},
+				        {"S094", "Store 094", "Rep 06"},
+				        {"S095", "Store 095", "Rep 05"},
+				        {"S096", "Store 096", "Rep 05"},
+				        {"S097", "Store 097", "Rep 02"},
+				        {"S098", "Store 098", "Rep 01"},
+				        {"S099", "Store 099", "Rep 03"},
+				        {"S100", "Store 100", "Rep 04"},
+				        {"S101", "Store 101", "Rep 02"},
+				        {"S102", "Store 102", "Rep 04"},
+				        {"S103", "Store 103", "Rep 03"},
+				        {"S104", "Store 104", "Rep 02"},
+				        {"S105", "Store 105", "Rep 02"},
+				        {"S106", "Store 106", "Rep 01"},
+				        {"S107", "Store 107", "Rep 04"},
+				        {"S108", "Store 108", "Rep 06"},
+				        {"S109", "Store 109", "Rep 02"},
+				        {"S110", "Store 110", "Rep 04"},
+				        {"S111", "Store 111", "Rep 02"},
+				        {"S112", "Store 112", "Rep 04"},
+				        {"S113", "Store 113", "Rep 05"},
+				        {"S114", "Store 114", "Rep 06"},
+				        {"S115", "Store 115", "Rep 02"},
+				        {"S116", "Store 116", "Rep 03"},
+				        {"S117", "Store 117", "Rep 02"},
+				        {"S118", "Store 118", "Rep 06"},
+				        {"S119", "Store 119", "Rep 02"},
+				        {"S120", "Store 120", "Rep 06"}
+				        // rows end
+				    }
+				in
+				    #table(type table [Store Code = text, Store Name = text, Rep = text], Rows)

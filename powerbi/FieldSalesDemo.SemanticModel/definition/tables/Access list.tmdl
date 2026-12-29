@@ -1,0 +1,79 @@
+/// Who may see what, and when. Hiding a table does not protect it, so it has its own rule.
+table 'Access list'
+	isHidden
+
+	column Row
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Row
+
+	column Email
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Email
+
+	/// Rep, Cover, Manager or Admin.
+	column 'Access Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Access Type
+
+	/// The rep or manager whose rows this person may see.
+	column Name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Name
+
+	column 'Valid From'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Valid From
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Valid To'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Valid To
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Active
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Active
+
+	partition 'Access list' = m
+		mode: import
+		source =
+				let
+				    Today = DateInIreland(DateTimeZone.RemoveZone(DateTimeZone.FixedUtcNow())),
+				    Day = (days) => Date.AddDays(Today, days),
+				    Rows = { // made from data/access_list.csv
+				        // rows start
+				        {2, "rep01@example.com", "Rep", "Rep 01", null, null, "Yes"},
+				        {3, "rep02@example.com", "Rep", "Rep 02", null, null, "Yes"},
+				        {4, "rep02@example.com", "Cover", "Rep 03", Day(-3), Day(4), "Yes"},
+				        {5, "rep03@example.com", "Rep", "Rep 03", null, null, "Yes"},
+				        {6, "rep03@example.com", "Cover", "Rep 01", Day(-10), Day(-1), "Yes"},
+				        {7, "rep04@example.com", "Rep", "Rep 04", null, null, "Yes"},
+				        {8, " REP05@EXAMPLE.COM", "Rep", "Rep 05", null, null, "Yes"},
+				        {9, "rep06@example.com", "Rep", "Rep 06", null, null, "Yes"},
+				        {10, "rep06@example.com", "Cover", "Rep 05", Day(1), Day(7), "Yes"},
+				        {11, "relief.first.day@example.com", "Cover", "Rep 06", Day(0), Day(6), "Yes"},
+				        {12, "relief.last.day@example.com", "Cover", "Rep 01", Day(-6), Day(0), "Yes"},
+				        {13, "manager.north@example.com", "Manager", "Manager North", null, null, "Yes"},
+				        {14, "manager.south@example.com", "Manager", "Manager South", null, null, "Yes"},
+				        {15, "deputy.south@example.com", "Manager", "Manager South", null, null, "Yes"},
+				        {16, "deputy.south@example.com", "Cover", "Rep 01", Day(-2), Day(2), "Yes"},
+				        {17, "new.manager@example.com", "Manager", "Manager North", Day(1), null, "Yes"},
+				        {18, "admin@example.com", "Admin", null, null, null, "Yes"},
+				        {19, "admin.ended@example.com", "Admin", null, Day(-10), Day(-1), "Yes"},
+				        {20, "leaver@example.com", "Rep", "Rep 05", null, null, "No"}
+				        // rows end
+				    }
+				in
+				    #table(type table [Row = Int64.Type, Email = text, Access Type = text, Name = nullable text, Valid From = nullable date, Valid To = nullable date, Active = text], Rows)

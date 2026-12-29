@@ -1,0 +1,15 @@
+relationship 'Stores to Reps'
+	fromColumn: Stores.Rep
+	toColumn: Reps.Rep
+
+relationship 'Visits to Stores'
+	fromColumn: Visits.'Store Code'
+	toColumn: Stores.'Store Code'
+
+relationship 'Visits to Calendar'
+	fromColumn: Visits.'Visit Date'
+	toColumn: Calendar.Date
+
+relationship 'Weekly results to Calendar'
+	fromColumn: 'Weekly results'.'Week Starting'
+	toColumn: Calendar.Date

@@ -1,0 +1,125 @@
+/// One row for each rep and week. The rep and manager are text, with no link to Reps, so it needs its own rule.
+table 'Weekly results'
+
+	/// Sales in the weekly rows the person can see.
+	measure 'Total Sales' = SUM ( 'Weekly results'[Sales] )
+		formatString: #,##0
+
+	/// Weekly rows the person can see.
+	measure 'Weekly Row Count' = COALESCE ( COUNTROWS ( 'Weekly results' ), 0 )
+		formatString: #,##0
+
+	column 'Result ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Result ID
+
+	column 'Week Starting'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Week Starting
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Rep
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rep
+
+	/// The manager the rep had in that week, who may not be their manager now.
+	column Manager
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Manager
+
+	column Sales
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: Sales
+
+	partition 'Weekly results' = m
+		mode: import
+		source =
+				let
+				    Rows = { // made from data/weekly_results.csv
+				        // rows start
+				        {"R01", #date(2026, 9, 7), "Rep 01", "Manager North", 2952},
+				        {"R02", #date(2026, 9, 7), "Rep 02", "Manager North", 3960},
+				        {"R03", #date(2026, 9, 7), "Rep 03", "Manager North", 3760},
+				        {"R04", #date(2026, 9, 7), "Rep 04", "Manager North", 5832},
+				        {"R05", #date(2026, 9, 7), "Rep 05", "Manager South", 3971},
+				        {"R06", #date(2026, 9, 7), "Rep 06", "Manager South", 5187},
+				        {"R07", #date(2026, 9, 14), "Rep 01", "Manager North", 2880},
+				        {"R08", #date(2026, 9, 14), "Rep 02", "Manager North", 5148},
+				        {"R09", #date(2026, 9, 14), "Rep 03", "Manager North", 3376},
+				        {"R10", #date(2026, 9, 14), "Rep 04", "Manager North", 3864},
+				        {"R11", #date(2026, 9, 14), "Rep 05", "Manager South", 4503},
+				        {"R12", #date(2026, 9, 14), "Rep 06", "Manager South", 3339},
+				        {"R13", #date(2026, 9, 21), "Rep 01", "Manager North", 3060},
+				        {"R14", #date(2026, 9, 21), "Rep 02", "Manager North", 4334},
+				        {"R15", #date(2026, 9, 21), "Rep 03", "Manager North", 3616},
+				        {"R16", #date(2026, 9, 21), "Rep 04", "Manager North", 5448},
+				        {"R17", #date(2026, 9, 21), "Rep 05", "Manager South", 3933},
+				        {"R18", #date(2026, 9, 21), "Rep 06", "Manager South", 3171},
+				        {"R19", #date(2026, 9, 28), "Rep 01", "Manager North", 4302},
+				        {"R20", #date(2026, 9, 28), "Rep 02", "Manager North", 5500},
+				        {"R21", #date(2026, 9, 28), "Rep 03", "Manager North", 2432},
+				        {"R22", #date(2026, 9, 28), "Rep 04", "Manager North", 5064},
+				        {"R23", #date(2026, 9, 28), "Rep 05", "Manager South", 3952},
+				        {"R24", #date(2026, 9, 28), "Rep 06", "Manager South", 3801},
+				        {"R25", #date(2026, 10, 5), "Rep 01", "Manager North", 3510},
+				        {"R26", #date(2026, 10, 5), "Rep 02", "Manager North", 5478},
+				        {"R27", #date(2026, 10, 5), "Rep 03", "Manager North", 3424},
+				        {"R28", #date(2026, 10, 5), "Rep 04", "Manager North", 3744},
+				        {"R29", #date(2026, 10, 5), "Rep 05", "Manager South", 4731},
+				        {"R30", #date(2026, 10, 5), "Rep 06", "Manager South", 3213},
+				        {"R31", #date(2026, 10, 12), "Rep 01", "Manager North", 3546},
+				        {"R32", #date(2026, 10, 12), "Rep 02", "Manager North", 5478},
+				        {"R33", #date(2026, 10, 12), "Rep 03", "Manager North", 3728},
+				        {"R34", #date(2026, 10, 12), "Rep 04", "Manager North", 5808},
+				        {"R35", #date(2026, 10, 12), "Rep 05", "Manager South", 4617},
+				        {"R36", #date(2026, 10, 12), "Rep 06", "Manager South", 3822},
+				        {"R37", #date(2026, 10, 19), "Rep 01", "Manager North", 3402},
+				        {"R38", #date(2026, 10, 19), "Rep 02", "Manager North", 4950},
+				        {"R39", #date(2026, 10, 19), "Rep 03", "Manager North", 2960},
+				        {"R40", #date(2026, 10, 19), "Rep 04", "Manager South", 5520},
+				        {"R41", #date(2026, 10, 19), "Rep 05", "Manager South", 3192},
+				        {"R42", #date(2026, 10, 19), "Rep 06", "Manager South", 3486},
+				        {"R43", #date(2026, 10, 26), "Rep 01", "Manager North", 4086},
+				        {"R44", #date(2026, 10, 26), "Rep 02", "Manager North", 5192},
+				        {"R45", #date(2026, 10, 26), "Rep 03", "Manager North", 3168},
+				        {"R46", #date(2026, 10, 26), "Rep 04", "Manager South", 5448},
+				        {"R47", #date(2026, 10, 26), "Rep 05", "Manager South", 4370},
+				        {"R48", #date(2026, 10, 26), "Rep 06", "Manager South", 3654},
+				        {"R49", #date(2026, 11, 2), "Rep 01", "Manager North", 2970},
+				        {"R50", #date(2026, 11, 2), "Rep 02", "Manager North", 4488},
+				        {"R51", #date(2026, 11, 2), "Rep 03", "Manager North", 2448},
+				        {"R52", #date(2026, 11, 2), "Rep 04", "Manager South", 5280},
+				        {"R53", #date(2026, 11, 2), "Rep 05", "Manager South", 3572},
+				        {"R54", #date(2026, 11, 2), "Rep 06", "Manager South", 3654},
+				        {"R55", #date(2026, 11, 9), "Rep 01", "Manager North", 4230},
+				        {"R56", #date(2026, 11, 9), "Rep 02", "Manager North", 4906},
+				        {"R57", #date(2026, 11, 9), "Rep 03", "Manager North", 3328},
+				        {"R58", #date(2026, 11, 9), "Rep 04", "Manager South", 5376},
+				        {"R59", #date(2026, 11, 9), "Rep 05", "Manager South", 3876},
+				        {"R60", #date(2026, 11, 9), "Rep 06", "Manager South", 5040},
+				        {"R61", #date(2026, 11, 16), "Rep 01", "Manager North", 3636},
+				        {"R62", #date(2026, 11, 16), "Rep 02", "Manager North", 4378},
+				        {"R63", #date(2026, 11, 16), "Rep 03", "Manager North", 3536},
+				        {"R64", #date(2026, 11, 16), "Rep 04", "Manager South", 4824},
+				        {"R65", #date(2026, 11, 16), "Rep 05", "Manager South", 2983},
+				        {"R66", #date(2026, 11, 16), "Rep 06", "Manager South", 4221},
+				        {"R67", #date(2026, 11, 23), "Rep 01", "Manager North", 3240},
+				        {"R68", #date(2026, 11, 23), "Rep 02", "Manager North", 3344},
+				        {"R69", #date(2026, 11, 23), "Rep 03", "Manager North", 2512},
+				        {"R70", #date(2026, 11, 23), "Rep 04", "Manager South", 4440},
+				        {"R71", #date(2026, 11, 23), "Rep 05", "Manager South", 4389},
+				        {"R72", #date(2026, 11, 23), "Rep 06", "Manager South", 5040}
+				        // rows end
+				    }
+				in
+				    #table(type table [Result ID = text, Week Starting = date, Rep = text, Manager = text, Sales = Int64.Type], Rows)

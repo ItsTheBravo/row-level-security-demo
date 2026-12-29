@@ -1,0 +1,33 @@
+/// One row for each rep, with the manager they report to now.
+table Reps
+
+	/// The address Power BI gives the person looking at the report.
+	measure 'Signed In As' = USERPRINCIPALNAME ()
+
+	column Rep
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rep
+
+	/// The manager this rep reports to now.
+	column Manager
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Manager
+
+	partition Reps = m
+		mode: import
+		source =
+				let
+				    Rows = { // made from data/reps.csv
+				        // rows start
+				        {"Rep 01", "Manager North"},
+				        {"Rep 02", "Manager North"},
+				        {"Rep 03", "Manager North"},
+				        {"Rep 04", "Manager South"},
+				        {"Rep 05", "Manager South"},
+				        {"Rep 06", "Manager South"}
+				        // rows end
+				    }
+				in
+				    #table(type table [Rep = text, Manager = text], Rows)

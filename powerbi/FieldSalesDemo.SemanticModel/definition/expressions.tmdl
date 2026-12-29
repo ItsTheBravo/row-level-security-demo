@@ -1,0 +1,8 @@
+/// The date in Ireland at a given UTC time. Summer time starts and ends at 1 am UTC, on the last Sunday of March and October.
+expression DateInIreland =
+		(utc as datetime) as date =>
+		let
+		    LastSunday = (month) => Date.StartOfWeek(#date(Date.Year(utc), month, 31), Day.Sunday),
+		    IsSummer = utc >= LastSunday(3) & #time(1, 0, 0) and utc < LastSunday(10) & #time(1, 0, 0)
+		in
+		    Date.From(if IsSummer then utc + #duration(0, 1, 0, 0) else utc)
